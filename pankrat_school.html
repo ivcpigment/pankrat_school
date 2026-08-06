@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Правда или миф? Химическая викторина ко Дню знаний</title>
+    <style>
+        /* ===== БАЗОВЫЕ СТИЛИ ===== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: linear-gradient(145deg, #e3f2fd 0%, #bbdefb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            padding: 20px 20px 30px;
+            border: 2px solid #64b5f6;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: #e3f2fd;
+            padding: 10px 18px;
+            border-radius: 100px;
+            border: 2px solid #64b5f6;
+            flex-wrap: wrap;
+        }
+        .header .avatar { font-size: 2.4rem; line-height: 1; }
+        .header .title { font-size: 1.1rem; font-weight: 700; color: #0d47a1; }
+        .header .sub { font-size: 0.75rem; color: #1565c0; font-weight: 500; }
+        .header .badge {
+            margin-left: auto;
+            background: #1e88e5;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        @media (max-width: 500px) {
+            .header .badge { margin-left: 0; width: 100%; text-align: center; }
+        }
+
+        /* ===== ЭКРАНЫ ===== */
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        /* ===== ОБЩИЙ LAYOUT ДЛЯ КАРТИНКИ + ТЕКСТ ===== */
+        .content-layout {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            background: #f5f9ff;
+            border-radius: 28px;
+            padding: 20px;
+            border: 2px solid #90caf9;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+        .content-image {
+            flex: 0 0 200px;
+            width: 200px;
+            height: 200px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid #90caf9;
+        }
+        .content-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .content-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #0d47a1;
+            margin-bottom: 6px;
+        }
+        .content-description {
+            font-size: 1.1rem;
+            color: #1a237e;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+        .btn-primary {
+            background: #ffb74d;
+            border: none;
+            color: #4e342e;
+            font-weight: 800;
+            font-size: 1.2rem;
+            padding: 14px 36px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 0 #f57c00;
+            border: 2px solid #f9a825;
+            align-self: flex-start;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #f57c00;
+            background: #ffcc80;
+        }
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #f57c00;
+        }
+
+        /* ===== ВОПРОС (специфичные стили) ===== */
+        .question-number {
+            font-size: 1rem;
+            color: #1565c0;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0d47a1;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+        .answers {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .answer-btn {
+            background: white;
+            border: 3px solid #90caf9;
+            border-radius: 60px;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0d47a1;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #64b5f6;
+            flex: 1 1 120px;
+            text-align: center;
+        }
+        .answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 #64b5f6;
+            background: #e3f2fd;
+        }
+        .answer-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #64b5f6;
+        }
+        .answer-btn.correct { background: #a5d6a7; border-color: #43a047; color: #1b5e20; box-shadow: 0 4px 0 #2e7d32; }
+        .answer-btn.wrong { background: #ef9a9a; border-color: #e53935; color: #b71c1c; box-shadow: 0 4px 0 #c62828; }
+        .answer-btn.disabled {
+            opacity: 0.6;
+            pointer-events: none;
+            filter: grayscale(0.3);
+        }
+
+        .explanation-box {
+            margin-top: 12px;
+            background: #e8f0fe;
+            padding: 14px 18px;
+            border-radius: 20px;
+            border-left: 6px solid #1e88e5;
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #1a237e;
+        }
+        .explanation-box strong { color: #0d47a1; }
+        .next-btn {
+            margin-top: 16px;
+            background: #1e88e5;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 14px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 0 #0d47a1;
+            border: 2px solid #1565c0;
+            width: 100%;
+        }
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0d47a1;
+            background: #42a5f5;
+        }
+        .next-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0d47a1; }
+
+        /* ===== ФИНАЛ (специфичные стили) ===== */
+        .final-rank {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e88e5;
+            margin: 10px 0 6px;
+        }
+        .restart-btn {
+            background: #ffb74d;
+            border: none;
+            color: #4e342e;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 14px 36px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 0 #f57c00;
+            border: 2px solid #f9a825;
+            align-self: flex-start;
+        }
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #f57c00;
+            background: #ffcc80;
+        }
+        .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #f57c00;
+        }
+
+        /* ===== АДАПТИВ: МОБИЛЬНЫЕ ===== */
+        @media (max-width: 600px) {
+            .content-layout {
+                flex-direction: column;
+                align-items: center;
+                padding: 16px;
+            }
+            .content-image {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 280px;
+                height: auto;
+                aspect-ratio: 1/1;
+            }
+            .content-title { font-size: 1.6rem; text-align: center; }
+            .content-description { font-size: 1rem; text-align: center; }
+            .btn-primary, .restart-btn { align-self: center; width: 100%; text-align: center; }
+            .question-text { font-size: 1.1rem; text-align: center; }
+            .answers { justify-content: center; }
+            .answer-btn { font-size: 1rem; padding: 10px 20px; flex: 1 1 80px; }
+            .final-rank { font-size: 1.3rem; text-align: center; }
+        }
+        @media (max-width: 380px) {
+            .content-title { font-size: 1.3rem; }
+            .content-description { font-size: 0.9rem; }
+            .question-text { font-size: 0.95rem; }
+            .answer-btn { font-size: 0.85rem; padding: 8px 14px; }
+            .final-rank { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="app">
+
+    <!-- ===== ШАПКА ===== -->
+    <div class="header">
+        <span class="avatar">🐺</span>
+        <div>
+            <div class="title">Панкрат, учитель химии</div>
+            <div class="sub">ИВЦ АО «Пигмент»</div>
+        </div>
+        <span class="badge" id="levelBadge">Вопрос 0 / 10</span>
+    </div>
+
+    <!-- ===== ВСТУПЛЕНИЕ ===== -->
+    <div class="screen active" id="screenIntro">
+        <div class="content-layout">
+            <img src="intro_quiz.jpg" alt="Вступление" class="content-image" />
+            <div class="content-text">
+                <div class="content-title">🧪 Правда или миф?</div>
+                <div class="content-description">10 удивительных химических утверждений. Попробуй угадать, какие из них — правда, а какие — миф.</div>
+                <button class="btn-primary" id="startBtn">🚀 Начать!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ВОПРОС ===== -->
+    <div class="screen" id="screenQuestion">
+        <div class="content-layout">
+            <img id="questionImg" class="content-image" src="" alt="Иллюстрация" />
+            <div class="content-text">
+                <div class="question-number" id="questionNumber">Вопрос 1 из 10</div>
+                <div class="question-text" id="questionText">Текст вопроса</div>
+                <div class="answers">
+                    <button class="answer-btn" id="trueBtn">✅ Правда</button>
+                    <button class="answer-btn" id="falseBtn">❌ Миф</button>
+                </div>
+                <div id="explanationBlock" style="display:none;">
+                    <div class="explanation-box" id="explanationText"></div>
+                    <button class="next-btn" id="nextBtn">➡️ Следующий вопрос</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ФИНАЛ ===== -->
+    <div class="screen" id="screenFinal">
+        <div class="content-layout">
+            <img src="final_quiz.jpg" alt="Финал" class="content-image" />
+            <div class="content-text">
+                <div class="content-title">🏆 Викторина окончена!</div>
+                <div class="content-description">Ты ответил правильно на <span id="correctCount">0</span> из 10 вопросов.</div>
+                <div class="final-rank" id="rankTitle">Ты — настоящий химик!</div>
+                <div class="content-description" style="font-size:0.95rem; opacity:0.8;">🐺 Панкрат гордится тобой! Приходи в ИВЦ «Пигмент» за новыми знаниями.</div>
+                <button class="restart-btn" id="restartBtn">🔄 Пройти заново</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== ДАННЫЕ ВИКТОРИНЫ =====
+    const questions = [
+        {
+            id: 1,
+            text: 'Менделееву приснилась его знаменитая таблица во сне.',
+            correct: false,
+            explanation: 'Дмитрий Менделеев действительно много работал над систематизацией элементов и мог заснуть за столом от усталости. Но таблица — итог многолетнего труда, а не вдохновения во сне. Хотя мысль о том, что химию можно выучить во сне, очень заманчива!',
+            image: 'vopros1.jpg'
+        },
+        {
+            id: 2,
+            text: 'Раствор йода, которым мы мажем царапины, имеет коричневый цвет. Значит, и сам йод — коричневый?',
+            correct: false,
+            explanation: 'На самом деле йод — это тёмно-серые кристаллы с металлическим блеском. Коричневым его делает спиртовой раствор. А если йод нагреть, его пары становятся красивыми фиолетовыми. Это один из самых красивых химических элементов!',
+            image: 'vopros2.jpg'
+        },
+        {
+            id: 3,
+            text: 'Вода — единственное вещество в природе, которое может быть твёрдым, жидким и газообразным.',
+            correct: false,
+            explanation: 'Вода действительно вездесуща, но не уникальна. Углекислый газ при сильном охлаждении становится сухим льдом (твёрдым), а под давлением — жидкостью (его используют в огнетушителях). Так что вода — не единственный «универсальный солдат».',
+            image: 'vopros3.jpg'
+        },
+        {
+            id: 4,
+            text: 'Если случайно пролить на руку концентрированную серную кислоту, она мгновенно разъест кожу до костей.',
+            correct: false,
+            explanation: 'Кино любит преувеличивать. Если быстро промыть руку большим количеством воды и обработать содой, можно отделаться лёгким покраснением. Это не значит, что с кислотами можно шутить, но паниковать раньше времени не стоит.',
+            image: 'vopros4.jpg'
+        },
+        {
+            id: 5,
+            text: 'Ртуть — единственный жидкий металл при комнатной температуре.',
+            correct: false,
+            explanation: 'Ртуть действительно самый известный, но не единственный. Галлий плавится уже при +29,8°C — он может растаять просто в тёплой руке! Цезий тоже жидкий почти при комнатной температуре. Так что ртуть — не единственный «жидкий» рекордсмен.',
+            image: 'vopros5.jpg'
+        },
+        {
+            id: 6,
+            text: 'Яблоко темнеет на срезе, потому что в нём «ржавеет» железо.',
+            correct: false,
+            explanation: 'В яблоке железа очень мало, не хватит даже на маленький гвоздик. Потемнение происходит из-за окисления полифенолов — особых веществ, которые при контакте с воздухом образуют тёмные соединения. То же самое происходит с картошкой и бананами. Яблоко просто «смущается» при встрече с воздухом!',
+            image: 'vopros6.jpg'
+        },
+        {
+            id: 7,
+            text: 'Некоторые металлы могут издавать звук, когда их сгибаешь.',
+            correct: true,
+            explanation: 'Это удивительно, но факт! Олово и индий при сгибании издают характерный хруст или «крик». Это происходит из-за микроскопических трещин в кристаллической решётке. Олово — «болтливый» металл!',
+            image: 'vopros7.jpg'
+        },
+        {
+            id: 8,
+            text: 'Вода может закипеть быстрее, если добавить в неё соль.',
+            correct: false,
+            explanation: 'На самом деле, добавление соли повышает температуру кипения воды. Чтобы солёная вода закипела, её нужно нагреть до более высокой температуры, чем пресную. Так что соль, наоборот, замедляет закипание. Этот опыт часто показывают на уроках физики.',
+            image: 'vopros8.jpg'
+        },
+        {
+            id: 9,
+            text: 'Без химии невозможно вырастить достаточно еды для всех людей на планете.',
+            correct: true,
+            explanation: 'Это не миф, а реальность. Для прокорма миллиардов людей нужны удобрения — азотные, фосфорные, калийные. Без «химии» урожаи были бы настолько малы, что человечество не смогло бы себя прокормить. Химия — это не только пробирки, но и хлеб на столе.',
+            image: 'vopros9.jpg'
+        },
+        {
+            id: 10,
+            text: 'В Мировом океане растворено огромное количество золота.',
+            correct: true,
+            explanation: 'В каждом кубическом километре океанской воды растворено около семи миллиграммов золота. Золота в океане много, но его концентрация мала, и добывать его экономически невыгодно. Но сам факт, что мы буквально купаемся в золоте, звучит громко!',
+            image: 'vopros10.jpg'
+        }
+    ];
+
+    // ===== ФРАЗЫ ДЛЯ НЕПРАВИЛЬНЫХ ОТВЕТОВ =====
+    const wrongPhrases = [
+        '❌ А вот и нет! Но теперь ты точно запомнишь!',
+        '❌ Ой, промахнулся! Зато узнаешь правду.',
+        '❌ Не угадал, но это было интересное предположение!',
+        '❌ Упс! Но мы же здесь, чтобы учиться, верно?',
+        '❌ Хм, а я думал иначе. Давай узнаем правду.'
+    ];
+
+    // ===== СОСТОЯНИЕ =====
+    let currentQuestionIndex = 0;
+    let correctAnswers = 0;
+    let isAnswered = false;
+
+    // ===== DOM =====
+    const screenIntro = document.getElementById('screenIntro');
+    const screenQuestion = document.getElementById('screenQuestion');
+    const screenFinal = document.getElementById('screenFinal');
+    const levelBadge = document.getElementById('levelBadge');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionText = document.getElementById('questionText');
+    const questionImg = document.getElementById('questionImg');
+    const trueBtn = document.getElementById('trueBtn');
+    const falseBtn = document.getElementById('falseBtn');
+    const explanationBlock = document.getElementById('explanationBlock');
+    const explanationText = document.getElementById('explanationText');
+    const nextBtn = document.getElementById('nextBtn');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const correctCountSpan = document.getElementById('correctCount');
+    const rankTitle = document.getElementById('rankTitle');
+
+    // ===== ФУНКЦИИ =====
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion(index) {
+        const q = questions[index];
+        if (!q) {
+            showFinal();
+            return;
+        }
+        isAnswered = false;
+        levelBadge.textContent = `Вопрос ${index+1} / ${questions.length}`;
+        questionNumber.textContent = `Вопрос ${index+1} из ${questions.length}`;
+        questionText.textContent = q.text;
+        questionImg.src = q.image;
+        // Сброс кнопок
+        trueBtn.classList.remove('correct', 'wrong', 'disabled');
+        falseBtn.classList.remove('correct', 'wrong', 'disabled');
+        trueBtn.disabled = false;
+        falseBtn.disabled = false;
+        explanationBlock.style.display = 'none';
+        nextBtn.textContent = (index+1 < questions.length) ? '➡️ Следующий вопрос' : '🏁 Узнать результат';
+        showScreen('screenQuestion');
+    }
+
+    function handleAnswer(value) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const q = questions[currentQuestionIndex];
+        const isCorrect = (value === q.correct);
+
+        if (isCorrect) correctAnswers++;
+
+        trueBtn.classList.add('disabled');
+        falseBtn.classList.add('disabled');
+        if (q.correct === true) {
+            trueBtn.classList.add('correct');
+        } else {
+            falseBtn.classList.add('correct');
+        }
+        if (!isCorrect) {
+            if (value === true) trueBtn.classList.add('wrong');
+            else falseBtn.classList.add('wrong');
+        }
+
+        const wrongMsg = wrongPhrases[Math.floor(Math.random() * wrongPhrases.length)];
+        explanationText.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : wrongMsg}</strong><br>${q.explanation}`;
+        explanationBlock.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            renderQuestion(currentQuestionIndex);
+        } else {
+            showFinal();
+        }
+    }
+
+    function showFinal() {
+        showScreen('screenFinal');
+        levelBadge.textContent = '🏁 Завершено!';
+        correctCountSpan.textContent = correctAnswers;
+
+        let rank = '';
+        if (correctAnswers === 10) rank = '🏅 Легенда химии! Ты — сам Менделеев!';
+        else if (correctAnswers >= 8) rank = '🧪 Профессор! Твои знания впечатляют!';
+        else if (correctAnswers >= 6) rank = '🔬 Лаборант-эксперт! У тебя отличная база!';
+        else if (correctAnswers >= 4) rank = '🧴 Стажёр-химик! Есть куда расти!';
+        else rank = '🧫 Алхимик-новичок! В следующий раз будет лучше!';
+        rankTitle.textContent = rank;
+    }
+
+    function resetGame() {
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        isAnswered = false;
+        showScreen('screenIntro');
+        levelBadge.textContent = 'Вопрос 0 / 10';
+        trueBtn.classList.remove('correct', 'wrong', 'disabled');
+        falseBtn.classList.remove('correct', 'wrong', 'disabled');
+        trueBtn.disabled = false;
+        falseBtn.disabled = false;
+        explanationBlock.style.display = 'none';
+    }
+
+    // ===== СОБЫТИЯ =====
+    startBtn.addEventListener('click', () => renderQuestion(0));
+    restartBtn.addEventListener('click', resetGame);
+    trueBtn.addEventListener('click', () => handleAnswer(true));
+    falseBtn.addEventListener('click', () => handleAnswer(false));
+    nextBtn.addEventListener('click', nextQuestion);
+
+    resetGame();
+</script>
+</body>
+</html>
